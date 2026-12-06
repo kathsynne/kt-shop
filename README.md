@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KT — เว็บรวมพิกัดสินค้า
 
-## Getting Started
+เว็บนี้มี 2 ส่วน
 
-First, run the development server:
+- **หน้าร้าน** สำหรับลูกค้า มีช่องค้นหา (ไทย/อังกฤษ, ค้นจากชื่อ คำอธิบาย tag และคำค้น), หมวดหลักกับหมวดย่อย, สินค้าแนะนำ, สินค้ามาใหม่, สินค้าทั้งหมด และหน้ารายละเอียดสินค้าที่มีปุ่มไปร้าน คลิปรีวิว และสินค้าที่เกี่ยวข้อง
+- **หลังบ้าน** อยู่ที่ `/admin` ต้องล็อกอินก่อน ใช้เพิ่ม แก้ ลบ ซ่อน หรือเผยแพร่สินค้า อัปโหลดรูป ตั้งสินค้าแนะนำ จัดลำดับ จัดการหมวดหมู่ และดูจำนวนสินค้าในแต่ละหมวด
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+ข้อมูลทั้งหมดเก็บใน Supabase เพิ่มสินค้าในหลังบ้านแล้วหน้าร้านจะอัปเดตทันที ไม่ต้องแก้โค้ดหรืออัปโหลดเว็บใหม่
+
+ใช้ Next.js 16 · TypeScript · Tailwind · Supabase (Database, Storage, Auth) · Vercel
+
+---
+
+## ตั้งค่าครั้งแรก (ประมาณ 30 นาที)
+
+### 1. สร้างฐานข้อมูลใน Supabase
+
+1. สมัครที่ https://supabase.com แล้วกด **New project** ตั้งชื่ออะไรก็ได้ เช่น `kt-shop` และเลือก Region เป็น **Singapore**
+2. รอให้โปรเจกต์สร้างเสร็จ (ประมาณ 2 นาที)
+3. ไปที่เมนู **SQL Editor** แล้วกด **New query**
+4. เปิดไฟล์ `supabase/schema.sql` คัดลอกทั้งหมดไปวาง แล้วกด **Run** ถ้าขึ้นว่า `Success` แปลว่าเสร็จ ระบบจะสร้างตาราง สิทธิ์ ที่เก็บรูป และหมวดหมู่เริ่มต้น 7 หมวดให้
+
+### 2. สร้างบัญชีแอดมิน (บัญชีของคุณเอง)
+
+1. ไปที่ **Authentication → Users** แล้วกด **Add user → Create new user**
+2. ใส่อีเมลกับรหัสผ่านที่จะใช้ล็อกอินหลังบ้าน และติ๊ก **Auto Confirm User**
+3. กลับไปที่ **SQL Editor** แล้วรันคำสั่งด้านล่าง (เปลี่ยนอีเมลเป็นของคุณ)
+
+```sql
+insert into public.admins (user_id)
+select id from auth.users where email = 'อีเมลของคุณ@example.com';
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. **ปิดการสมัครสมาชิกจากภายนอก** ไปที่ **Authentication → Sign In / Providers** แล้วปิด **Allow new users to sign up** ต่อให้ปล่อยไว้ คนอื่นก็แก้ข้อมูลไม่ได้อยู่แล้ว เพราะระบบเช็กรายชื่อแอดมินทุกครั้ง แต่ปิดไว้จะปลอดภัยกว่า
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. เอาค่าเชื่อมต่อจาก Supabase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+ไปที่ **Project Settings → API** (หรือ **Data API / API Keys**) แล้วคัดลอก 2 ค่านี้ไว้
 
-## Learn More
+| ชื่อในเว็บ | เอามาจาก |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `anon` `public` key (หรือ Publishable key) |
 
-To learn more about Next.js, take a look at the following resources:
+> ⚠️ **ห้ามใช้ `service_role` / Secret key** ในเว็บนี้เด็ดขาด เว็บไม่จำเป็นต้องใช้คีย์นั้น
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 4. เอาโค้ดขึ้น GitHub
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**ถ้าได้ไฟล์ zip:** แตกไฟล์ก่อน แล้วไปที่ https://github.com/new สร้าง repository ชื่อ `kt-shop` (เลือก Private ได้) จากนั้นกด **uploading an existing file** ลากไฟล์ทั้งหมดในโฟลเดอร์ไปวาง (ยกเว้นโฟลเดอร์ `node_modules` และ `.next` ถ้ามี) แล้วกด **Commit changes**
 
-## Deploy on Vercel
+**ถ้าให้ Claude push ให้:** ข้ามข้อนี้ไปได้เลย
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 5. นำเว็บขึ้นออนไลน์ด้วย Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. สมัครที่ https://vercel.com โดยกด **Continue with GitHub**
+2. กด **Add New → Project** แล้วเลือก repo `kt-shop` จากนั้นกด **Import**
+3. เปิดส่วน **Environment Variables** แล้วเพิ่ม 2 ค่าจากข้อ 3
+   - ค่าที่ไม่บังคับ: `NEXT_PUBLIC_SITE_URL` (ใส่ลิงก์เว็บหลัง deploy แล้ว), `NEXT_PUBLIC_SHOPEE_URL`, `NEXT_PUBLIC_TIKTOK_URL`, `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_FACEBOOK_URL` สำหรับลิงก์โซเชียลท้ายเว็บ
+4. กด **Deploy** รอประมาณ 1–2 นาที จะได้ลิงก์ประมาณ `https://kt-shop.vercel.app`
+
+> ถ้าเพิ่มหรือแก้ Environment Variables ทีหลัง ต้องไปที่ **Deployments → … → Redeploy** หนึ่งครั้งค่าใหม่ถึงจะมีผล
+
+### 6. เริ่มใช้งาน
+
+- หลังบ้าน: `https://ลิงก์เว็บของคุณ/admin` (ระบบจะพาไปหน้าล็อกอินเอง)
+- เพิ่มสินค้า: กด **+ เพิ่มสินค้า** แล้วใส่ชื่อกับลิงก์ Shopee ก็บันทึกได้แล้ว ช่องอื่นไม่บังคับ
+- เอาลิงก์หน้าร้านไปใส่ใน Bio ของ Shopee, TikTok และ IG ได้เลย ลิงก์นี้ไม่เปลี่ยนแม้จะเพิ่มสินค้าอีกเท่าไรก็ตาม
+
+---
+
+## ทดลองรันในคอมพิวเตอร์ (ไม่บังคับ)
+
+```bash
+npm install
+cp .env.example .env.local   # แล้วใส่ค่าจากข้อ 3
+npm run dev                  # เปิด http://localhost:3000
+```
+
+## โครงสร้างโปรเจกต์
+
+```
+app/page.tsx                 หน้าแรก (หน้าร้าน)
+app/p/[slug]/page.tsx        หน้ารายละเอียดสินค้า
+app/login/page.tsx           หน้าเข้าสู่ระบบ
+app/admin/...                หลังบ้าน (ภาพรวม, เพิ่ม/แก้สินค้า, หมวดหมู่)
+components/                  ส่วนประกอบหน้าเว็บ
+lib/                         การเชื่อมต่อ Supabase และฟังก์ชันช่วย
+proxy.ts                     กันหน้า /admin ไม่ให้คนที่ยังไม่ล็อกอินเข้า
+supabase/schema.sql          ฐานข้อมูล, สิทธิ์ (RLS), ที่เก็บรูป
+```
+
+## ความปลอดภัย
+
+- ทุกตารางเปิด Row Level Security คนทั่วไปอ่านได้เฉพาะสินค้าที่ "เผยแพร่" เท่านั้น
+- เพิ่ม แก้ หรือลบข้อมูลและรูปได้เฉพาะบัญชีที่อยู่ในตาราง `admins`
+- เว็บใช้แค่ anon/public key ซึ่งเปิดเผยได้ ไม่มี secret key ในโค้ด
+
+## ฟีเจอร์ที่เตรียมไว้ทำในเวอร์ชันถัดไป
+
+Recently viewed · Sort & filter (ราคา ชื่อ ล่าสุด) · ปุ่มแชร์สินค้า · ให้สินค้าหนึ่งชิ้นอยู่หลายหมวดหมู่ · Dark mode
+(ตอนนี้มีช่องลิงก์คลิปรีวิว และส่วนสินค้าที่เกี่ยวข้องในหน้ารายละเอียดแล้ว)
