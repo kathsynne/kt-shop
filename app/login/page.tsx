@@ -19,7 +19,16 @@ export default function LoginPage() {
     const { error } = await createClient().auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) {
-      setErr("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+      const m = error.message.toLowerCase();
+      setErr(
+        m.includes("not confirmed")
+          ? "บัญชีนี้ยังไม่ได้ยืนยันอีเมล — ใน Supabase ให้ลบผู้ใช้แล้วสร้างใหม่โดยติ๊ก Auto Confirm User"
+          : m.includes("invalid login")
+            ? "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
+            : m.includes("api key") || m.includes("fetch")
+              ? "เชื่อมต่อ Supabase ไม่ได้ — เช็กค่า NEXT_PUBLIC_SUPABASE_ANON_KEY ใน Vercel"
+              : "เข้าสู่ระบบไม่สำเร็จ: " + error.message,
+      );
       return;
     }
     router.replace("/admin");
